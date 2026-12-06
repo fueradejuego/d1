@@ -1,99 +1,288 @@
 <!DOCTYPE html>
-<p>
-
-<meta http-equiv="Content-Type" content="text/html; charset=windows-1252">
-<title>D1 - FUERA DE JUEGO</title>
+<html lang="es">
 <head>
-<style>
-    .bg-photo {background-image:url('https://themes.googleusercontent.com/image?id=L1lcAxxz0CLgsDzixEprHJ2F38TyEjCyE3RSAjynQDks0lT1BDc1OxXKaTEdLc89HPvdB11X9FDw');}
-    
-@media (max-width: 480px) { .bg-photo {background-image:url(https://st5.depositphotos.com/1229718/74178/i/450/depositphotos_741784234-stock-photo-sports-equipment-flying-background-football.jpg=w480);}}
-@media (max-width: 640px) and (min-width: 481px) { .bg-photo {background-image:url(https://st5.depositphotos.com/1229718/74178/i/450/depositphotos_741784234-stock-photo-sports-equipment-flying-background-football.jpg&options=w640);}}
-@media (max-width: 800px) and (min-width: 641px) { .bg-photo {background-image:url(https://st5.depositphotos.com/1229718/74178/i/450/depositphotos_741784234-stock-photo-sports-equipment-flying-background-football.jpg&options=w800);}}
-@media (max-width: 1200px) and (min-width: 801px) { .bg-photo {background-image:url(https://st5.depositphotos.com/1229718/74178/i/450/depositphotos_741784234-stock-photo-sports-equipment-flying-background-football.jpg&options=w1200);}}
-/* Last tag covers anything over one higher than the previous max-size cap. */
-@media (min-width: 1201px) { .bg-photo {background-image:url(https://st5.depositphotos.com/1229718/74178/i/450/depositphotos_741784234-stock-photo-sports-equipment-flying-background-football.jpg&options=w1600);}}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reproductor ZicoTV â€” Athletic Bilbao vs Real Madrid</title>
+
+<!-- LibrerÃ­as externas para HLS y DASH -->
+<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+<script src="https://cdn.dashjs.org/latest/dash.all.min.js"></script>
 
 <style>
-body {
-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-background-color: #0f172a;
-color: #f8fafc;
-margin: 0;
-padding: 20px;
-display: flex;
-justify-content: center;
-align-items: center;
-min-height: 100vh;
-}
-.player-container {
-width: 100%;
-max-width: 900px;
-background: #1e293b;
-border-radius: 12px;
-overflow: hidden;
-box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
-border: 1px solid #334155;
-}
-.player-header {
-display: flex;
-align-items: center;
-padding: 15px 20px;
-background: #0f172a;
-border-bottom: 1px solid #334155;
-}
-.player-header img {
-width: 40px;
-height: 40px;
-object-fit: contain;
-margin-right: 15px;
-border-radius: 6px;
-background: #fff;
-padding: 2px;
-}
-.channel-info h2 {
-margin: 0;
-font-size: 1.1rem;
-color: #f8fafc;
-}
-.channel-info p {
-margin: 2px 0 0 0;
-font-size: 0.85rem;
-color: #94a3b8;
-}
-.video-wrapper {
-position: relative;
-padding-bottom: 56.25%; /* Relaci�n de aspecto 16:9 */
-height: 0;
-background: #000;
-}
-.video-wrapper iframe {
-position: absolute;
-top: 0;
-left: 0;
-width: 100%;
-height: 100%;
-border: none;
-}
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0f1015;
+    --panel: #181a22;
+    --accent: #d71311;
+    --accent-away: #074580;
+    --text: #f3f4f6;
+    --muted: #9ca3af;
+    --border: #272932;
+  }
+  html, body { height: 100%; background: var(--bg); color: var(--text);
+    font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  }
+  body { display: flex; flex-direction: column; overflow: hidden; }
+  header {
+    height: 64px; background: var(--panel); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 24px; flex-shrink: 0;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 1.125rem; }
+  .brand span.tv { color: var(--accent); }
+  .meta { font-size: 0.875rem; color: var(--muted); }
+  .meta strong { color: var(--text); }
+  main { flex: 1; display: flex; overflow: hidden; }
+  aside {
+    width: 320px; background: var(--panel); border-right: 1px solid var(--border);
+    overflow-y: auto; flex-shrink: 0; padding: 16px;
+  }
+  aside h2 { font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--muted); margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .channel-list { display: flex; flex-direction: column; gap: 8px; }
+  .channel {
+    display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+    border: 1px solid var(--border); border-radius: 10px; cursor: pointer;
+    background: #11131c; transition: all .15s;
+  }
+  .channel:hover { border-color: var(--accent); background: #1c1e2a; }
+  .channel.active { border-color: var(--accent); background: #251b1d; }
+  .chip { font-size: 0.72rem; padding: 2px 8px; border-radius: 4px; background: #272932;
+    color: var(--muted); flex-shrink: 0; }
+  .chip.premium { background: var(--accent); color: #fff; }
+  .name { flex: 1; font-size: 0.9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .viewers { font-size: 0.75rem; color: var(--muted); flex-shrink: 0; }
+  stage {
+    flex: 1; background: #000; position: relative; display: flex;
+    align-items: center; justify-content: center; padding: 24px; overflow: auto;
+  }
+  .player-wrap { width: 100%; max-width: 1100px; max-height: 100%; position: relative; background: #000;
+    border-radius: 16px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,.6); }
+  /* Contenedores de video */
+  .player-wrap video,
+  .player-wrap iframe,
+  #dashContainer {
+    width: 100%; height: 100%; display: none; background: #000;
+  }
+  .player-wrap iframe { border: none; border-radius: 16px; }
+  #dashContainer { border-radius: 16px; overflow: hidden; }
+  #dashContainer video { display: block; border-radius: 0; }
+  .controls {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    gap: 14px; z-index: 10; pointer-events: none; opacity: 0; transition: opacity .25s;
+    background: linear-gradient(to top, rgba(0,0,0,.7), transparent, rgba(0,0,0,.4));
+  }
+  .player-wrap:hover .controls { opacity: 1; pointer-events: auto; }
+  .btn {
+    width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255,255,255,.4);
+    background: rgba(0,0,0,.6); color: #fff; cursor: pointer; display: flex;
+    align-items: center; justify-content: center; font-size: 1.1rem; pointer-events: auto;
+  }
+  .btn:hover { background: rgba(0,0,0,.85); border-color: #fff; }
+  .btn.open { color: var(--accent); border-color: var(--accent); }
+  .btn.open:hover { background: var(--accent); }
+  .badge-kind { position: absolute; top: 12px; left: 12px; z-index: 20; font-size: 0.72rem;
+    padding: 4px 10px; border-radius: 20px; background: rgba(0,0,0,.6); color: #fff;
+    border: 1px solid rgba(255,255,255,.3); pointer-events: none; backdrop-filter: blur(4px); }
+  .empty { grid place-items: center; text-align: center; color: var(--muted); }
+  .empty svg { width: 64px; height: 64px; opacity: .3; margin-bottom: 12px; }
+  .notice { font-size: 0.85rem; color: var(--muted); margin-top: 10px; line-height: 1.5; }
+  @media (max-width: 768px) { aside { display: none; } stage { padding: 0; } }
 </style>
 </head>
 <body>
 
-<div class="player-container">
-<!-- Cabecera con datos del canal -->
-<div class="player-header">
-<img src="https://images.seeklogo.com/logo-png/49/1/laligatv-por-movistar-plus-logo-png_seeklogo-490011.png" alt="M+ La liga Logo">
-<div class="channel-info">
-<h2 align="center">FUERA DE JUEGO</h2>
-<p></p>
-</div>
-</div>
+<header>
+  <div class="brand">
+    <div style="width:8px;height:8px;border-radius:50%;background:#074580;box-shadow:0 0 10px #074580"></div>
+    ZICO<span class="tv">TV</span> Â· Reproductor
+  </div>
+  <div class="meta">
+    <strong>Athletic Bilbao vs Real Madrid</strong> &nbsp;â€¢&nbsp; Spanish La Liga &nbsp;â€¢&nbsp;
+    06/12/2026 16:15 &nbsp;â€¢&nbsp; San MamÃ©s Barria
+  </div>
+</header>
 
-<!-- Contenedor del reproductor embebido -->
-<div class="video-wrapper">
-<iframe src="https://zicotv.cc/api/player/4" allowfullscreen="true" allow="encrypted-media; picture-in-picture"></iframe>
-</div>
-</div>
+<main>
+  <aside>
+    <h2>Fuentes disponibles</h2>
+    <div class="channel-list" id="channelList"></div>
+    <div class="notice">
+      HLS (.m3u8) y DASH (.mpd) se reproducen con <strong>hls.js</strong> y <strong>dash.js</strong>.<br>
+      Algunas URLs son pÃ¡ginas de incrustaciÃ³n (<em>embed</em>) de terceros y pueden bloquear la reproducciÃ³n dentro de un iframe.<br>
+      UsÃ¡ el botÃ³n <strong>"Abrir sitio"</strong> para verlas en una pestaÃ±a nueva si no cargan.
+    </div>
+  </aside>
+
+  <stage>
+    <div class="player-wrap" id="playerWrap">
+      <video id="videoPlayer" playsinline webkit-playsinline></video>
+      <div id="dashContainer"></div>
+      <iframe id="framePlayer" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+      <div class="badge-kind" id="badgeKind">â€”</div>
+      <div class="controls">
+        <button class="btn open" id="btnOpen" title="Abrir en nueva pestaÃ±a">â†—</button>
+        <button class="btn" id="btnFull" title="Pantalla completa">â›¶</button>
+      </div>
+    </div>
+  </stage>
+</main>
+
+<script>
+/* URLs extraÃ­das del HTML de zicotvhd.xyz (evento 52090) */
+const SOURCES = [
+  { id: 1, name: "DAZN LaLiga", url: "/api/player/4", kind: "embed", label: "DAZN LaLiga" },
+  { id: 61226, name: "ESPN+", url: "/api/player/61226", kind: "embed", label: "ESPN+" },
+  { id: 61298, name: "[DAZN ðŸ‡ªðŸ‡ª] Athletic Bilbao - Real Madrid", url: "/api/player/61298", kind: "embed", label: "DAZN", premium: true },
+  { url: "https://taifood-blog.asia/embed/laliga/2026-12-06/ath-rma", label: "HD | ESPN+ (EN)", kind: "embed", src: "ppv" },
+  { url: "https://taifood-blog.asia/embed/laliga/2026-12-06/ath-rma_540p", label: "SD | ESPN+ (EN)", kind: "embed", src: "ppv" },
+  { url: "https://vcdn-4758.website/shopping2/?channel_id=njstrim4", label: "English | NOW Sports 2 Â· UHD", kind: "embed", src: "streami" },
+  { url: "https://streamic.st/e/vip/EN/premiersports1.php", label: "English | Premier Sports 1 Â· UHD", kind: "embed", src: "streami" },
+  { url: "https://streamic.st/e/vip/deletethis/prime2.php", label: "English | TSN 4 Â· 4K", kind: "embed", src: "streami" },
+  { url: "https://vcdn-4758.website/shopping2/?channel_id=canal_sport6", label: "Polski | Canal+ Sport 6 Â· FHD", kind: "embed", src: "streami" },
+  { url: "https://vcdn-4758.website/shopping/?channel_id=canal_sport6", label: "Polski | Canal+ Sport 6 Â· FHD", kind: "embed", src: "streami" },
+  { url: "https://vcdn-4758.website/shopping2/?channel_id=sportklub1", label: "Hrvatski | SportKlub 1 Â· UHD", kind: "embed", src: "streami" },
+];
+
+const BASE = window.location.origin;
+
+const listEl = document.getElementById('channelList');
+const videoEl = document.getElementById('videoPlayer');
+const dashEl = document.getElementById('dashContainer');
+const frameEl = document.getElementById('framePlayer');
+const wrapEl = document.getElementById('playerWrap');
+const badgeEl = document.getElementById('badgeKind');
+const btnOpen = document.getElementById('btnOpen');
+const btnFull = document.getElementById('btnFull');
+
+let current = null;
+let hlsInstance = null;
+let dashInstance = null;
+let dashVideoEl = null;
+
+function isDirectMedia(url) {
+  return /\.(m3u8|mp4|webm|ogg|mpd)(\?|$)/i.test(url);
+}
+
+function isHLS(url) { return /\.m3u8(\?|$)/i.test(url); }
+function isDASH(url) { return /\.mpd(\?|$)/i.test(url); }
+
+function cleanup() {
+  if (hlsInstance) {
+    try { hlsInstance.destroy(); } catch (e) {}
+    hlsInstance = null;
+  }
+  if (dashInstance) {
+    try { dashInstance.reset(); } catch (e) {}
+    dashInstance = null;
+  }
+  if (dashVideoEl) {
+    dashVideoEl.pause();
+    dashVideoEl.src = '';
+    dashVideoEl.remove();
+    dashVideoEl = null;
+  }
+  videoEl.pause();
+  videoEl.src = '';
+  videoEl.style.display = 'none';
+  dashEl.style.display = 'none';
+  frameEl.style.display = 'none';
+  frameEl.src = '';
+}
+
+function loadHLS(url) {
+  videoEl.style.display = 'block';
+  if (Hls.isSupported()) {
+    hlsInstance = new Hls({ enableWorker: true });
+    hlsInstance.loadSource(url);
+    hlsInstance.attachMedia(videoEl);
+    hlsInstance.on(Hls.Events.ERROR, (ev, data) => {
+      console.error('[HLS] Error', data);
+    });
+    videoEl.play().catch(() => {});
+  } else if (videoEl.canPlayType('application/vnd.apple.mpegurl')) {
+    // Safari / navegadores con HLS nativo
+    videoEl.src = url;
+    videoEl.play().catch(() => {});
+  } else {
+    badgeEl.textContent = 'HLS NO SOPORTADO';
+  }
+}
+
+function loadDASH(url) {
+  dashEl.style.display = 'block';
+  dashVideoEl = document.createElement('video');
+  dashVideoEl.playsInline = true;
+  dashVideoEl.style.width = '100%';
+  dashVideoEl.style.height = '100%';
+  dashVideoEl.style.background = '#000';
+  dashEl.appendChild(dashVideoEl);
+
+  dashInstance = dashjs.MediaPlayer().create();
+  dashInstance.initialize(dashVideoEl, url, true);
+  dashVideoEl.play().catch(() => {});
+}
+
+function loadSource(item) {
+  current = item;
+  const fullUrl = item.url.startsWith('http') ? item.url : BASE + item.url;
+
+  badgeEl.textContent = item.kind === 'direct' ? 'VIDEO DIRECTO' : 'INCRUSTACIÃ“N (IFRAME)';
+  if (isHLS(fullUrl)) badgeEl.textContent = 'HLS (.m3u8)';
+  if (isDASH(fullUrl)) badgeEl.textContent = 'DASH (.mpd)';
+  badgeEl.style.borderColor = item.premium ? 'var(--accent)' : 'rgba(255,255,255,.3)';
+  badgeEl.style.color = item.premium ? 'var(--accent)' : '#fff';
+
+  btnOpen.onclick = () => window.open(fullUrl, '_blank');
+
+  cleanup();
+
+  document.querySelectorAll('.channel').forEach(el => el.classList.remove('active'));
+
+  if (isDirectMedia(fullUrl)) {
+    if (isHLS(fullUrl)) {
+      loadHLS(fullUrl);
+    } else if (isDASH(fullUrl)) {
+      loadDASH(fullUrl);
+    } else {
+      videoEl.style.display = 'block';
+      videoEl.src = fullUrl;
+      videoEl.play().catch(() => {});
+    }
+  } else {
+    frameEl.src = fullUrl;
+    frameEl.style.display = 'block';
+  }
+}
+
+function renderList() {
+  listEl.innerHTML = '';
+  SOURCES.forEach((item, i) => {
+    const div = document.createElement('div');
+    div.className = 'channel' + (i === 0 ? ' active' : '');
+    div.innerHTML = `
+      <div class="chip ${item.premium ? 'premium' : ''}">${item.src || 'oficial'}</div>
+      <div class="name" title="${item.label}">${item.label}</div>
+      <div class="viewers">0</div>
+    `;
+    div.onclick = () => {
+      document.querySelectorAll('.channel').forEach(el => el.classList.remove('active'));
+      div.classList.add('active');
+      loadSource(item);
+    };
+    listEl.appendChild(div);
+  });
+}
+
+btnFull.onclick = () => {
+  if (wrapEl.requestFullscreen) wrapEl.requestFullscreen();
+  else if (wrapEl.webkitRequestFullscreen) wrapEl.webkitRequestFullscreen();
+};
+
+renderList();
+loadSource(SOURCES[0]);
+</script>
+
 </body>
 </html>
